@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админка — демо каталога номеров</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+<script defer src="js/admin.bundle.js"></script>
+</head>
+<body class="admin">
+<header class="top is-stuck">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="На сайт"><span data-blank-plate></span><span>Админка</span></a>
+    <nav class="nav adm-nav" aria-label="Разделы админки">
+      <a href="#markup">Наценка</a><a href="#plates">Номера</a><a href="#import">Загрузка</a><a href="#mail">Почта</a>
+    </nav>
+    <a class="btn small" href="index.html" target="_blank" rel="noopener">Открыть сайт</a>
+  </div>
+</header>
+
+<main class="wrap adm">
+  <p class="adm-note">Демо: изменения сохраняются в этом браузере и сразу видны на сайте, даже в соседней вкладке. На WordPress здесь будет страница настроек плагина.</p>
+
+  <section id="markup" class="adm-sec" aria-labelledby="h-markup">
+    <h2 id="h-markup">Наценка</h2>
+    <div class="adm-cards">
+      <div class="panel">
+        <h3>Общая</h3>
+        <div class="row">
+          <div class="field"><label for="m-value">Наценка</label><input id="m-value" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="m-type">Тип</label><select id="m-type"><option value="pct">%</option><option value="fix">₽</option></select></div>
+          <div class="field"><label for="m-round">Округлять вверх до</label><select id="m-round"><option value="1">1 ₽</option><option value="100">100 ₽</option><option value="1000">1 000 ₽</option><option value="5000">5 000 ₽</option></select></div>
+        </div>
+        <p class="note" id="m-example"></p>
+      </div>
+      <div class="panel">
+        <h3>По типу номера</h3>
+        <p class="note">Пусто — действует общая. Срабатывает первое подходящее правило сверху вниз. Своя наценка у конкретного номера важнее всех.</p>
+        <table class="rules"><tbody id="rules"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="plates" class="adm-sec" aria-labelledby="h-plates">
+    <div class="adm-head">
+      <h2 id="h-plates">Номера</h2>
+      <p class="note" id="top-count"></p>
+    </div>
+    <div class="toolbar">
+      <div class="field"><label for="q">Поиск по номеру</label><input id="q" type="search" placeholder="777, А001, 99…" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+      <div class="field"><label for="view">Показать</label>
+        <select id="view">
+          <option value="all">Все</option><option value="top">В топ-10</option><option value="prio">С приоритетом</option>
+          <option value="own">Со своей наценкой</option><option value="hidden">Скрытые</option><option value="sold">Проданные</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="plates-table">
+        <thead><tr><th scope="col">Номер</th><th scope="col">У источника</th><th scope="col">Наценка</th><th scope="col">На сайте</th><th scope="col">Приоритет</th><th scope="col">Топ-10</th><th scope="col">Показывать</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="pager"><button type="button" class="btn ghost small" id="prev">← Назад</button><span id="page-info" class="note"></span><button type="button" class="btn ghost small" id="next">Вперёд →</button></div>
+  </section>
+
+  <section id="import" class="adm-sec" aria-labelledby="h-import">
+    <h2 id="h-import">Загрузка номеров</h2>
+    <div class="stats" id="stats"></div>
+    <div class="panel">
+      <p>Источник задаётся в одном конфиге. Если поставщик сменится, меняется конфиг, а не код. Загрузка идёт по расписанию раз в сутки ночью: забирает новые и изменённые объявления, обновляет цены, снимает проданные, повторы не создают дублей. Если источник не ответил, на сайте остаются последние цены, а администратор получает письмо.</p>
+      <div class="row"><button type="button" class="btn" id="run-import">Загрузить сейчас (имитация)</button><button type="button" class="reset" id="reset-demo">Сбросить демо-данные</button></div>
+    </div>
+    <div class="table-wrap">
+      <table class="log"><thead><tr><th scope="col">Когда</th><th scope="col">Новых</th><th scope="col">Цены обновлены</th><th scope="col">Сняты (проданы)</th><th scope="col">Дублей пропущено</th></tr></thead><tbody id="log"></tbody></table>
+    </div>
+  </section>
+
+  <section id="mail" class="adm-sec" aria-labelledby="h-mail">
+    <h2 id="h-mail">Почта</h2>
+    <div class="panel">
+      <div class="row">
+        <div class="field grow"><label for="mail-to">Заявки приходят на</label><input id="mail-to" type="email" value="zayavki@example.ru" autocomplete="off"></div>
+        <button type="button" class="btn ghost" id="mail-test">Отправить тестовое письмо</button>
+      </div>
+      <p class="note" id="mail-status" role="status">На сайте письма уходят через SMTP почты домена с записями SPF и DKIM, чтобы не попадать в спам.</p>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
